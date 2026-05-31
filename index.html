@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Sarah ✨</title>
+    <style>
+        body { 
+            background: radial-gradient(circle at center, #1a001a 0%, black 70%);
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            overflow: hidden; 
+            position: relative; 
+            cursor: crosshair;
+        }
+
+        /* تأثير النجوم عند اللمس */
+        .star {
+            position: absolute;
+            background-color: white;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 200;
+            box-shadow: 0 0 10px white, 0 0 20px #ff69b4;
+            animation: fadeOut 0.9s linear forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1) translate(0, 0); }
+            100% { opacity: 0; transform: scale(0) translate(var(--sdx), var(--sdy)); }
+        }
+
+        .quiz-container { 
+            position: relative; 
+            z-index: 10; 
+            text-align: center; 
+            background: rgba(255, 192, 203, 0.12); 
+            padding: 30px; 
+            border-radius: 25px; 
+            border: 2px solid #ff69b4; 
+            width: 85%; 
+            max-width: 450px; 
+            box-shadow: 0 0 25px #ff69b466; 
+            backdrop-filter: blur(10px);
+        }
+
+        h2 { font-size: 22px; color: #ffb6c1; margin-bottom: 25px; font-weight: normal; }
+        .options { display: flex; flex-direction: column; gap: 15px; }
+
+        button { 
+            background-color: transparent; 
+            color: white; 
+            border: 2px solid #ff69b4; 
+            padding: 15px; 
+            font-size: 16px; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-weight: 600; 
+        }
+
+        button:hover { background-color: #ff69b4; color: black; }
+
+        #final-screen { 
+            display: none; 
+            text-align: center; 
+            width: 90%; 
+            max-width: 480px; 
+            z-index: 10; 
+            padding: 10px;
+        }
+
+        /* محاكاة شكل تابلت/إطار الفيديو بدقة */
+        #video-mockup {
+            background-color: #f5e8dc; /* خلفية الفيديو البيج بالظبط */
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 280px;
+            position: relative;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ستايل شاشة الكود السوداء اللي تحت الموديل */
+        .code-style-box {
+            background-color: #181818;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: left;
+            font-family: 'Courier New', Courier, monospace;
+            border: 1px solid #2d2d2d;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .counter-box {
+            font-size: 14px;
+            color: #ff69b4;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 8px;
+        }
+
+        #typewriter-text { 
+            font-size: 15px; 
+            line-height: 1.5; 
+            color: #d4d4d4;
+            word-wrap: break-word;
+        }
+
+        .signature { 
+            font-size: 18px; 
+            color: #ff69b4; 
+            font-weight: bold; 
+            display: none; 
+            margin-top: 15px; 
+            text-align: right;
+        }
+
+        .cursor { display: inline-block; width: 6px; background-color: #ff69b4; animation: blink 0.7s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <script>
+        function createStarTrail(e) {
+            const numStars = 6;
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const x = e.touches ? e.touches[0].clientX : e.clientX;
+                const yPos = e.touches ? e.touches[0].clientY : e.clientY;
+                star.style.left = x + 'px'; star.style.top = yPos + 'px';
+                const sdx = (Math.random() - 0.5) * 100 + 'px';
+                const sdy = (Math.random() - 0.5) * 100 + 'px';
+                star.style.setProperty('--sdx', sdx); star.style.setProperty('--sdy', sdy);
+                document.body.appendChild(star);
+                setTimeout(() => { star.remove(); }, 900);
+            }
+        }
+        window.addEventListener('mousedown', createStarTrail);
+        window.addEventListener('touchstart', createStarTrail);
+    </script>
+
+    <div class="quiz-container" id="quiz">
+        <h2 id="question">Loading...</h2>
+        <div class="options" id="options-container"></div>
+    </div>
+
+    <div id="final-screen">
+        <div id="video-mockup">
+            <div id="canvas-container">
+                <canvas id="treeCanvas"></canvas>
+            </div>
+        </div>
+        
+        <div class="code-style-box">
+            <div class="counter-box" id="time-counter">Calculating countdown...</div>
+            <div id="typewriter-text"></div><span class="cursor" id="cursor"></span>
+            <div class="signature" id="signature">- Tokyo"🙆🏻🧚🏻</div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "Are you Diva??", options: ["Yes i’m 😍", "Also yes😾"] },
+            { q: "Are you genius, Sarah?", options: ["Absolutely genius 😍", "Super super super genius 💕"] },
+            { q: "Are you the prettiest ever??", options: ["Yess✨", "Definitely yess!💕"] }
+        ];
+
+        const message = "Dear Sarah, i hope you have a sweet day today, i know you have a rough time in study, and its getting in your nerve i know, but i just wanna you to know that you are sweet and genius, and that you are doing your best, and i believe you will make it and get what you want, and I believe in you that you will make every one proud of you, wish youuu sweet dayy💕";
+
+        let currentStep = 0;
+        function loadQuestion() {
+            if (currentStep < questions.length) {
+                const qData = questions[currentStep];
+                document.getElementById('question').innerText = qData.q;
+                const optionsDiv = document.getElementById('options-container');
+                optionsDiv.innerHTML = ''; 
+                qData.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.innerText = opt;
+                    btn.onclick = () => { currentStep++; loadQuestion(); };
+                    optionsDiv.appendChild(btn);
+                });
+            } else { startFinalScreen(); }
+        }
+
+        function startFinalScreen() { 
+            document.getElementById('quiz').style.display = 'none'; 
+            document.getElementById('final-screen').style.display = 'block'; 
+            
+            startCountdown();
+            initBeautifulTree(); // تشغيل حركة الشجرة المحسنة جداً
+            setTimeout(typeWriter, 5000); 
+        }
+
+        function startCountdown() {
+            const targetDate = new Date("July 17, 2026 00:00:00").getTime();
+            function update() {
+                const now = new Date().getTime();
+                const diff = targetDate - now;
+                if (diff < 0) {
+                    document.getElementById('time-counter').innerText = "🎉 Happy Birthday Totyyy! 💕 🎂";
+                    return;
+                }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('time-counter').innerText = 
+                    `Happy Birthday In Advance Ya Totyyy 💕 | ${days}d ${hours}h ${minutes}m ${seconds}s left`;
+            }
+            update();
+            setInterval(update, 1000);
+        }
+
+        // --- كود أنيميشن الشجرة المتطابق والناعم جداً مع شكل قلب الفروع ---
+        function initBeautifulTree() {
+            const canvas = document.getElementById('treeCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 400;
+            canvas.height = 280;
+
+            let treeProgress = 0;
+            let leaves = [];
+
+            // إنشاء أوراق الشجرة (القلوب) مسبقاً موزعة على إطار يمثل شكل قلب كبير كثيف
+            function generateHeartShapeLeaves() {
+                // رسم 280 قلب لتكثيف الشجرة بالكامل زي الفيديو
+                for (let i = 0; i < 280; i++) {
+                    const t = Math.PI * 2 * Math.random();
+                    // معادلة رسم تكتل على شكل قلب (Heart Curve Equation)
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                    
+                    // تكبير وتوزيع القلوب لملء تجويف الشجرة الداخلي
+                    const scale = Math.random() * 6.5 + 1; 
+                    const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1', '#ffccd5', '#ff0a54', '#ff477e'];
+
+                    leaves.push({
+                        // مركز الشجرة في منتصف الكانفاس فوق الجذع
+                        offX: x * scale + (Math.random() - 0.5) * 15,
+                        offY: -y * scale - 30 + (Math.random() - 0.5) * 15,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        size: Math.random() * 0.4 + 0.3,
+                        delay: Math.random() * 50 + 40 // تظهر بالتدريج بعد الجذع
+                    });
+                }
+            }
+
+            generateHeartShapeLeaves();
+
+            function drawHeart(ctx, x, y, size, color) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.translate(x, y);
+                ctx.rotate(Math.PI);
+                ctx.scale(size, size);
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-5, -5, -10, 2, 0, 10);
+                ctx.bezierCurveTo(10, 2, 5, -5, 0, 0);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawTrunk(progress) {
+                ctx.beginPath();
+                ctx.moveTo(200, 280);
+                // رسم جذع الشجرة البني ناعم ومنحني للأعلى
+                ctx.quadraticCurveTo(200, 220, 200, 180);
+                ctx.strokeStyle = '#523626'; 
+                ctx.lineWidth = 10 * (1 - progress * 0.3);
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                if (progress > 0.4) {
+                    let branchProgress = (progress - 0.4) / 0.6;
+                    // فرع رئيسي يسار منحنٍ
+                    ctx.beginPath();
+                    ctx.moveTo(200, 190);
+                    ctx.quadraticCurveTo(170, 160, 130, 140);
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+
+                    // فرع رئيسي يمين منحنٍ
+                    ctx.beginPath();
+                    ctx.moveTo(200, 190);
+                    ctx.quadraticCurveTo(230, 160, 270, 140);
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+                }
+            }
+
+            function animateTree() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                if (treeProgress < 1) {
+                    treeProgress += 0.015; // سرعة نمو الجذع
+                }
+
+                // 1. رسم الجذع والفروع أولاً
+                drawTrunk(Math.min(treeProgress, 1));
+
+                // 2. نمو القلوب بتأثير ناعم وكثيف جداً يعمل شكل قلب الشجرة
+                let currentFrame = treeProgress * 100;
+                for (let i = 0; i < leaves.length; i++) {
+                    let leaf = leaves[i];
+                    if (currentFrame > leaf.delay) {
+                        // حساب معامل النمو لكل قلب لوحده
+                        let growFactor = (currentFrame - leaf.delay) / 15;
+                        if (growFactor > 1) growFactor = 1;
+                        
+                        let finalX = 200 + leaf.offX;
+                        let finalY = 160 + leaf.offY;
+
+                        drawHeart(ctx, finalX, finalY, leaf.size * growFactor, leaf.color);
+                    }
+                }
+
+                requestAnimationFrame(animateTree);
+            }
+
+            animateTree();
+        }
+
+        let i = 0;
+        function typeWriter() {
+            if (i < message.length) {
+                document.getElementById("typewriter-text").innerHTML += message.charAt(i);
+                i++; setTimeout(typeWriter, 40);
+            } else { 
+                document.getElementById('cursor').style.display = 'none'; 
+                document.getElementById('signature').style.display = 'block'; 
+            }
+        }
+        loadQuestion();
+    </script>
+</body>
+</html>
